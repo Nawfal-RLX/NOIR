@@ -1,0 +1,18 @@
+.disc-page { display: grid; gap: 26px; padding-block: 28px 64px; }
+.disc-page__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; }
+.disc-page__head .muted { margin-top: 6px; }
+.disc-page__actions { display: flex; gap: 8px; }
+.disc-list { display: grid; gap: 10px; }
+.disc { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 18px; align-items: start; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.disc__art { border-radius: 5px; }
+.disc__text { display: grid; gap: 4px; min-width: 0; }
+.disc__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.disc__title { font-size: 16px; }
+.disc__path { font-size: 12px; color: var(--text-3); background: none; padding: 0; margin-top: 2px; }
+.disc__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 340px; }
+.disc-ignored { display: grid; gap: 12px; }
+.disc-ignored__list { display: grid; gap: 4px; }
+.disc-ignored__list li { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; border-radius: 10px; background: var(--surface); }
+.disc-ignored__list li > span { flex: 1; min-width: 0; }
+.disc-ignored .btn { justify-self: start; }
+@media (max-width: 1100px) { .disc { grid-template-columns: 56px minmax(0, 1fr); } .disc__actions { grid-column: 1 / -1; justify-content: flex-start; max-width: none; } }

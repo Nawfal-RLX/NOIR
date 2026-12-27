@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the NOIR window may do: talk to the engine, listen to its events, go full screen for playback. The file dialogs are opened by the shell on the page's request (the choose_folder and choose_save_path commands), not by the page through the dialog plugin.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-fullscreen"
+  ]
+}

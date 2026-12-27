@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = ["crates/noir-core", "src-tauri"]
+default-members = ["crates/noir-core"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+authors = ["NOIR contributors"]
+rust-version = "1.80"
+
+[profile.dev]
+# Fast iteration: line tables are enough for backtraces and keep link times low.
+debug = "line-tables-only"
+incremental = true
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 1
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 8
+strip = true
+panic = "unwind"

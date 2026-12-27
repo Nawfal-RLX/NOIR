@@ -1,0 +1,85 @@
+name: Bug report
+description: Something does not work, or does not work the way the documentation says
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting this. Please look at `docs/TROUBLESHOOTING.md` and `docs/KNOWN-LIMITATIONS.md` in the
+        repository first, and search the existing issues.
+        **Remove private information before you paste anything**: a TMDB key, or file and folder names you would rather
+        not share.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest list of steps that shows the problem, starting from a fresh start of NOIR if you can.
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How was NOIR installed?
+      options:
+        - Windows installer (NOIR-Setup-x64.exe)
+        - Windows portable zip (NOIR-Portable-x64.zip)
+        - Linux .deb package
+        - Linux AppImage
+        - Built from source
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: NOIR version and system
+      description: Shown under Settings → Advanced → About NOIR.
+      placeholder: "1.0.0, Linux x86_64"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      description: On Linux, also the distribution, the desktop or window manager, and whether you use X11 or Wayland.
+      placeholder: "Windows 11 23H2  /  Arch Linux, i3, X11"
+    validations:
+      required: true
+  - type: input
+    id: libmpv
+    attributes:
+      label: libmpv (Linux builds and builds from source)
+      description: What Settings → Playback says about libmpv, or the output of `mpv --version`.
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log lines
+      description: |
+        The latest lines from Settings → Advanced. The log folder is listed under Settings → Storage → Where things are
+        kept. For stutter, run NOIR with `NOIR_DIAGNOSTICS=1`, play the file for a minute and paste the line it writes.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: I removed my TMDB key and anything else private from what I pasted.
+          required: true

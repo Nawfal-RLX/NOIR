@@ -1,0 +1,218 @@
+/* ---- the title page ---------------------------------------------------------------------- */
+.dhead { position: relative; isolation: isolate; overflow: hidden; background: var(--bg-raised); }
+.dhead__art { position: absolute; inset: 0; z-index: -3; }
+.dhead__art .art { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; background: var(--bg-raised); }
+.dhead__art .art > img { object-position: 60% 25%; }
+.dhead__art--poster > img { filter: blur(34px) saturate(1.25); transform: scale(1.25); opacity: 0.55; }
+.dhead__shade {
+  position: absolute; inset: 0; z-index: -2;
+  background:
+    linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 88%, transparent) 30%, color-mix(in srgb, var(--bg) 40%, transparent) 70%, color-mix(in srgb, var(--bg) 25%, transparent) 100%),
+    linear-gradient(0deg, var(--bg) 0%, transparent 55%);
+}
+.dhead__blinds { z-index: -1; opacity: 0.8; }
+.dhead__body { display: grid; grid-template-columns: clamp(150px, 17vw, 230px) minmax(0, 1fr); gap: clamp(22px, 3vw, 44px); align-items: end; padding-top: 44px; padding-bottom: 36px; min-height: 380px; }
+.dhead__poster { position: relative; align-self: end; border-radius: var(--r-poster); overflow: hidden; box-shadow: 0 24px 60px rgb(0 0 0 / 0.6), 0 0 0 1px var(--line-strong); }
+.dhead__text { display: grid; gap: 12px; justify-items: start; min-width: 0; }
+/* the title of the page is always read in full: the longer it is, the smaller it is set */
+.dhead__title { font-size: clamp(38px, 5vw, 74px); color: #fff; max-width: 100%; padding-bottom: 0.06em; }
+.dhead__title[data-length='long'] { font-size: clamp(30px, 3.6vw, 54px); }
+.dhead__title[data-length='longer'] { font-size: clamp(24px, 2.7vw, 40px); line-height: 1; }
+.dhead__alt { font-size: 14px; margin-top: -4px; max-width: 100%; }
+.dhead__tagline, .dhead__genres { max-width: 100%; }
+.dhead .meta-row { color: var(--text); }
+.dhead__genres { display: flex; flex-wrap: wrap; gap: 6px; }
+.dhead__genres .badge { background: rgb(255 255 255 / 0.1); color: var(--text); }
+.dhead__tagline { font-style: italic; color: var(--text-2); }
+.dhead__desc { max-width: 68ch; font-size: 15px; color: var(--text-2); display: grid; gap: 4px; justify-items: start; }
+.dhead__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; }
+.dhead__actions .btn:not(.btn--primary):not(.btn--ghost) { background: rgb(255 255 255 / 0.1); border-color: rgb(255 255 255 / 0.12); backdrop-filter: blur(8px); }
+.dhead__actions .btn:not(.btn--primary):not(.btn--ghost):hover:not(:disabled) { background: rgb(255 255 255 / 0.18); }
+.dhead__noplay { display: inline-flex; align-items: center; gap: 12px; }
+.linklike { padding: 0; border: 0; background: none; color: var(--accent-text); font-weight: 600; font-size: 13px; }
+.linklike:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.dbody { display: grid; gap: 30px; padding-block: 28px 72px; }
+.dsection { display: grid; gap: 14px; min-width: 0; }
+.dsection__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.dsection__head h2 { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; }
+.dsection__head .muted { font-size: 13px; max-width: 70ch; }
+
+/* the four counts stay four numbers: hairlines between them, no cards */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border-block: 1px solid var(--line); }
+.stats__item { display: grid; align-content: start; gap: 2px; margin: 0; padding: 16px 20px; }
+.stats__item + .stats__item { border-left: 1px solid var(--line); }
+.stats__item:first-child { padding-left: 0; }
+.stats dt { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+.stats dd { margin: 0; }
+.stats dd.num { font-size: 32px; font-weight: 700; font-stretch: 80%; line-height: 1.1; }
+.stats dd.quiet { font-size: 12.5px; }
+.filebox { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.filebox code { overflow-wrap: anywhere; }
+
+/* ---- seasons --------------------------------------------------------------------------------- */
+/* Only opacity moves when a season is chosen: no blur, no scaling, nothing that makes the page repaint more than it has to. */
+.swap-in { animation: swap-in 180ms var(--ease) both; }
+/* it starts part way, never from nothing: the text of the season you leave is replaced, not blinked away */
+@keyframes swap-in { from { opacity: 0.55; } to { opacity: 1; } }
+.swap { position: relative; }
+.swap--fill { position: absolute; inset: 0; }
+.swap__layer--under, .swap--fill .swap__layer { position: absolute; inset: 0; }
+.swap__layer--over { transition: opacity 220ms var(--ease); }
+.swap__layer--over[data-entering='true'] { opacity: 0; }
+
+/* a value the season does not have, shown from the series: it says so */
+.origin { margin-left: 6px; padding: 1px 7px; border-radius: var(--r-pill); background: rgb(255 255 255 / 0.12); color: var(--text-2); font-size: 10.5px; font-style: normal; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
+.origin-wrap { display: inline-flex; align-items: center; }
+.origin-pill { position: absolute; left: 8px; bottom: 8px; padding: 3px 9px; border-radius: var(--r-pill); background: rgb(0 0 0 / 0.62); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; pointer-events: none; }
+
+.dhead__swap { display: grid; gap: 12px; justify-items: start; min-width: 0; max-width: 100%; }
+.dhead__season { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; max-width: 100%; }
+.dhead__kicker { padding: 3px 12px; border-radius: var(--r-pill); background: var(--accent-soft); border: 1px solid var(--accent-text); color: #fff; font-weight: 700; font-size: 13px; letter-spacing: 0.02em; }
+.dhead__seasonname { font-size: clamp(18px, 2vw, 26px); color: #fff; overflow-wrap: anywhere; }
+.dhead__about { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
+.dhead__about[data-origin='series'] { color: var(--text-3); }
+.dhead__desc[data-origin='series'] { color: var(--text-3); }
+
+/* the chips: whole series, then one per season */
+.seasonbar { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; margin-bottom: -8px; scrollbar-width: thin; }
+.seasonchip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; flex: 0 0 auto;
+  border-radius: var(--r-pill); border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-2);
+  font-weight: 600; white-space: nowrap;
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.seasonchip:hover { background: var(--surface-2); color: var(--text); }
+.seasonchip__count { font-size: 12px; font-weight: 600; color: var(--text-3); }
+/* the chosen one is filled, outlined in the accent and carries a dot: it does not rest on a colour alone */
+.seasonchip[aria-selected='true'] { background: var(--accent-soft); border-color: var(--accent-text); color: #fff; }
+.seasonchip[aria-selected='true']::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-text); }
+.seasonchip[aria-selected='true'] .seasonchip__count { color: var(--accent-text); }
+.seasonchip[data-whole='true'][aria-selected='true']::before { display: none; }
+
+.sbody { display: grid; gap: 30px; min-width: 0; }
+.sbody__top { display: grid; gap: 14px; min-width: 0; }
+
+/* what is said about the season on show, apart from what is said about the series */
+.spanel { display: grid; gap: 14px; min-width: 0; padding: 18px clamp(16px, 2vw, 26px) 20px; border-radius: var(--r-panel); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent-text); }
+.spanel[aria-busy='true'] { opacity: 0.7; }
+.spanel__head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 8px 20px; }
+.spanel__head h2 { font-size: 20px; overflow-wrap: anywhere; }
+.spanel__name { color: var(--text-2); font-weight: 500; }
+.spanel__source { margin: 4px 0 0; font-size: 13px; max-width: 78ch; }
+.spanel__facts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; color: var(--text-2); font-size: 13.5px; }
+/* the series card: the whole series' numbers and, apart from them, each season's */
+.spanel__block { display: grid; gap: 10px; min-width: 0; }
+.spanel__sub { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+.sbreak { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sbreak th, .sbreak td { padding: 9px 12px; text-align: right; border-top: 1px solid var(--line); font-weight: 500; }
+.sbreak thead th { border-top: 0; padding-block: 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--text-3); }
+.sbreak th:first-child, .sbreak td:first-child { text-align: left; }
+.sbreak tbody th { font-weight: 600; color: var(--text); }
+.sbreak tbody tr { transition: background var(--t-fast) var(--ease); }
+.sbreak tbody tr:hover { background: var(--surface-2); }
+.sbreak__open { width: 1%; white-space: nowrap; }
+.sbreak__open .linklike { display: inline-flex; align-items: center; gap: 2px; }
+/* on a narrow window the table becomes one block per season: its name and the way in on the first line, the four numbers under it, each with its label */
+@media (max-width: 560px) {
+  .sbreak, .sbreak tbody { display: block; }
+  .sbreak thead { display: none; }
+  .sbreak tbody tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .sbreak tbody tr:first-child { border-top: 0; padding-top: 4px; }
+  .sbreak tbody th { grid-column: 1 / 3; padding: 0; border: 0; text-align: left; }
+  .sbreak tbody td { padding: 0; border: 0; text-align: left; }
+  .sbreak tbody td.sbreak__open { grid-column: 3 / 5; width: auto; text-align: right; }
+  .sbreak tbody td[data-cell]::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--text-3); }
+}
+
+/* the things that can be done to one season: the last block of its page */
+.sactions { display: grid; gap: 12px; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+.sactions[aria-busy='true'] { opacity: 0.7; }
+.sactions__text h2 { font-size: 15px; }
+.sactions__text p { margin: 4px 0 0; font-size: 13px; max-width: 70ch; }
+.sactions__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.eps__season { list-style: none; margin: 14px 0 4px; padding: 0 0 6px 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); border-bottom: 1px solid var(--line); }
+.eps__season:first-child { margin-top: 0; }
+
+/* episodes */
+.eps { display: grid; gap: 4px; }
+.ep { display: grid; grid-template-columns: clamp(120px, 14vw, 176px) minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 10px 14px 10px 10px; border-radius: 14px; transition: background var(--t-fast) var(--ease); }
+.ep:hover, .ep:focus-within { background: var(--surface); }
+.ep__still { position: relative; border-radius: 8px; overflow: hidden; background: var(--surface-2); }
+.ep__play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgb(0 0 0 / 0.42); opacity: 0; transition: opacity var(--t-fast) var(--ease); }
+.ep__play:hover { text-decoration: none; }
+.ep:hover .ep__play, .ep__play:focus-visible { opacity: 1; }
+.ep__text { display: grid; gap: 4px; min-width: 0; }
+.ep__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ep__num { font-weight: 700; color: var(--accent-text); font-size: 13px; letter-spacing: 0.02em; }
+.ep__title { font-weight: 600; }
+.ep__desc { font-size: 13px; max-width: 78ch; }
+/* the keyboard cannot hover: the row that has it shows its whole overview */
+.ep:has(:focus-visible) .ep__desc { -webkit-line-clamp: unset; }
+.ep__file { max-width: 34ch; }
+.ep__missing { color: var(--danger); font-weight: 600; }
+.ep__seen { color: var(--accent-text); font-weight: 600; }
+/* the episode's own score, at the end of its title line: quiet, and absent when there is none */
+.ep__rating { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 2px 9px 2px 7px; border-radius: var(--r-pill); background: rgb(255 255 255 / 0.06); color: var(--text-2); font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
+.ep__rating svg { color: var(--warn); opacity: 0.9; }
+.ep--absent .ep__title { color: var(--text-2); }
+.ep--absent .ep__still { opacity: 0.55; }
+.ep__actions { display: flex; align-items: center; gap: 6px; }
+.dfile__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ep__actions .icon-btn[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-text); border-color: color-mix(in srgb, var(--accent-text) 40%, transparent); }
+.eps__more { justify-self: start; margin-top: 8px; }
+[data-tip]:focus-visible::after { white-space: normal; width: max-content; max-width: 280px; }
+.ep [data-tip]:hover::after { white-space: normal; width: max-content; max-width: 280px; }
+
+/* files NOIR could not place */
+.unassigned { display: grid; gap: 8px; }
+.unassigned__row { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.unassigned__file { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.unassigned__form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.unassigned__field { display: grid; gap: 3px; font-size: 12px; color: var(--text-2); font-weight: 600; }
+.unassigned__field .input { width: 84px; min-height: 32px; }
+.related__note { font-size: 12px; }
+
+/* about and the closing section */
+.about { max-width: 90ch; }
+.about code { overflow-wrap: anywhere; }
+.art-soon { position: relative; overflow: hidden; padding: 40px clamp(20px, 4vw, 48px); border-radius: var(--r-panel); background: var(--surface); border: 1px solid var(--line); }
+.art-soon .blinds { opacity: 0.55; }
+.art-soon__body { position: relative; display: grid; gap: 10px; justify-items: start; max-width: 56ch; }
+.art-soon__body svg { color: var(--accent-text); }
+.art-soon h2 { font-size: 24px; }
+
+/* ---- the match picker -------------------------------------------------------------------- */
+.picker__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.picker__search { flex: 1 1 260px; }
+.picker__list { display: grid; gap: 8px; max-height: min(52vh, 520px); overflow: auto; padding: 2px; }
+.picker__empty { display: grid; justify-items: center; gap: 6px; padding: 36px 16px; text-align: center; color: var(--text-2); }
+.picker__empty strong { color: var(--text); }
+.candidate {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; align-items: start; width: 100%; padding: 12px; text-align: left;
+  border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.candidate:hover { background: var(--surface-2); }
+.candidate[data-on='true'] { background: var(--accent-soft); border-color: var(--accent-text); }
+.candidate__art { border-radius: 5px; }
+.candidate__text { display: grid; gap: 3px; min-width: 0; }
+.candidate__title { font-size: 15px; }
+.candidate__overview { font-size: 13px; }
+.candidate__quality { align-self: start; padding: 2px 10px; border-radius: var(--r-pill); font-size: 12px; font-weight: 700; background: var(--surface-3); color: var(--text-2); white-space: nowrap; }
+.candidate__quality--strong { background: rgb(52 211 153 / 0.14); color: var(--ok); }
+.candidate__quality--possible { background: rgb(251 191 36 / 0.14); color: var(--warn); }
+
+/* a window as narrow as a tiling manager can make it: the poster above the text, not beside it */
+@media (max-width: 760px) {
+  .dhead__body { grid-template-columns: minmax(0, 1fr); align-items: start; min-height: 0; }
+  .dhead__poster { width: clamp(110px, 30vw, 150px); }
+  .ep { grid-template-columns: clamp(96px, 28vw, 140px) minmax(0, 1fr); }
+  .ep__actions { grid-column: 2; justify-self: start; }
+}
+
+@media (max-width: 1100px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats__item:nth-child(3) { border-left: 0; padding-left: 0; }
+  .stats__item:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}

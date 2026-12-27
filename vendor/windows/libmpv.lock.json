@@ -1,0 +1,15 @@
+{
+  "_comment": "The Windows libmpv NOIR ships. scripts/windows/fetch-libmpv.mjs downloads exactly this and refuses anything else (both hashes must match).",
+  "library": "libmpv-2.dll",
+  "publisher": "zhongfly/mpv-winbuild (https://github.com/zhongfly/mpv-winbuild)",
+  "release": "2026-11-24-35efcf53d5",
+  "asset": "mpv-dev-lgpl-x86_64-20261124-git-35efcf53d5.7z",
+  "url": "https://github.com/zhongfly/mpv-winbuild/releases/download/2026-11-24-35efcf53d5/mpv-dev-lgpl-x86_64-20261124-git-35efcf53d5.7z",
+  "archiveSha256": "9fbf5d6df03b914fa211f884685cf072b989840c0084f9dddcd33164de8e03f0",
+  "archiveBytes": 29401961,
+  "dllSha256": "13dec6e0f24db50e513301db4e681f59960634078d2cacf3f38355991f070d85",
+  "dllBytes": 102884352,
+  "architecture": "x86_64",
+  "licence": "LGPL (the publisher's `lgpl` build: mpv built without its GPL-only parts)",
+  "needsFromTheSystem": "vulkan-1.dll only (a graphics-driver file); NOIR ships a stand-in under fallback/ for computers without one"
+}

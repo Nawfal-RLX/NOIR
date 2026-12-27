@@ -1,0 +1,645 @@
+<!doctype html>
+<!--
+  The NOIR guide. This is the SOURCE of the page that the installer puts in the install folder (guide\index.html), that the
+  finish page links to and that the portable zip carries. It is built into one self-contained file (pictures and icon
+  inside, no web fonts, no outside requests) by scripts/guide/build-guide.py, which scripts/windows/stage.mjs runs.
+  The {{...}} marks are filled in by that script.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#090910">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src {{script-hash}}; base-uri 'none'; form-action 'none'">
+<title>NOIR guide</title>
+<link rel="icon" type="image/png" href="{{favicon}}">
+<style>
+:root {
+  --bg: #090910;
+  --bg-2: #0c0c16;
+  --surface: #161624;
+  --surface-2: #1f1f33;
+  --surface-3: #292942;
+  --line: #1e1e2e;
+  --line-2: #373752;
+  --text: #eceaf6;
+  --text-2: #a9a7be;
+  --text-3: #8381a0;
+  --accent: #7c3aed;
+  --accent-h: #8b5cf6;
+  --accent-d: #6a2cd0;
+  --accent-t: #a78bfa;
+  --amber: #f2c14e;
+  --radius: 14px;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Mono", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.65 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent-t); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { color: #c4b5fd; }
+:focus-visible { outline: 2px solid var(--accent-t); outline-offset: 3px; border-radius: 4px; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+.skip {
+  position: absolute; left: 16px; top: -64px; z-index: 10; padding: 10px 16px; border-radius: 10px;
+  background: var(--accent); color: #fff; font-weight: 600; text-decoration: none;
+}
+.skip:focus { top: 16px; }
+
+/* ── the top of the page ─────────────────────────────────────────────────────────────────────────────────────── */
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(70% 120% at 12% -10%, rgba(124, 58, 237, 0.42), transparent 62%),
+    radial-gradient(50% 90% at 100% 0%, rgba(106, 44, 208, 0.22), transparent 70%),
+    var(--bg);
+}
+.hero::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.028) 0 2px, transparent 2px 26px);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 90%);
+  mask-image: linear-gradient(180deg, #000, transparent 90%);
+  pointer-events: none;
+}
+.hero__inner { position: relative; max-width: 1120px; margin: 0 auto; padding: 56px 24px 44px; }
+.brand { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+.brand img { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.35); }
+.brand__name { font-weight: 700; font-size: 22px; letter-spacing: 0.42em; line-height: 1; }
+.brand__sub { margin-top: 7px; font-size: 11px; font-weight: 600; letter-spacing: 0.34em; color: var(--accent-t); text-transform: uppercase; }
+.hero h1 { margin: 0 0 14px; font-size: clamp(32px, 5.4vw, 52px); line-height: 1.08; letter-spacing: -0.02em; font-weight: 700; }
+.hero__lead { margin: 0; max-width: 640px; font-size: clamp(17px, 2.2vw, 20px); color: var(--text-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0; padding: 0; list-style: none; }
+.chips li {
+  padding: 6px 14px; border: 1px solid var(--line-2); border-radius: 999px; background: rgba(22, 22, 36, 0.7);
+  font-size: 14px; color: var(--text-2);
+}
+.jump { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.btn {
+  display: inline-block; padding: 11px 20px; border-radius: 10px; border: 1px solid var(--line-2);
+  background: var(--surface); color: var(--text); font-weight: 600; font-size: 15px; text-decoration: none;
+}
+.btn:hover { background: var(--surface-2); color: var(--text); }
+.btn--primary { background: linear-gradient(180deg, var(--accent-h), var(--accent)); border-color: var(--accent-h); color: #fff; }
+.btn--primary:hover { background: linear-gradient(180deg, #9a6cf8, var(--accent-h)); color: #fff; }
+
+/* ── page layout ─────────────────────────────────────────────────────────────────────────────────────────────── */
+.layout { max-width: 1120px; margin: 0 auto; padding: 0 24px 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 56px; }
+.toc { margin: 28px 0 8px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.toc h2 { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); }
+.toc ol { margin: 0; padding: 0; list-style: none; columns: 2 220px; column-gap: 28px; }
+.toc li { break-inside: avoid; }
+.toc a { display: block; padding: 4px 0; color: var(--text-2); text-decoration: none; font-size: 15px; }
+.toc a:hover, .toc a[aria-current] { color: var(--text); }
+.toc a[aria-current] { font-weight: 600; }
+@media (min-width: 1020px) {
+  .layout { grid-template-columns: 220px minmax(0, 1fr); }
+  .toc {
+    position: sticky; top: 24px; align-self: start; margin: 40px 0 0; padding: 0; border: 0; background: none;
+    max-height: calc(100vh - 48px); overflow: auto;
+  }
+  .toc ol { columns: 1; border-left: 1px solid var(--line-2); }
+  .toc a { padding: 5px 0 5px 16px; margin-left: -1px; border-left: 2px solid transparent; }
+  .toc a[aria-current] { border-left-color: var(--accent-h); color: var(--text); }
+}
+main { min-width: 0; max-width: 780px; }
+
+section { padding-top: 52px; scroll-margin-top: 8px; }
+section > h2 {
+  margin: 0 0 16px; font-size: clamp(26px, 3.4vw, 32px); line-height: 1.2; letter-spacing: -0.015em; font-weight: 700;
+}
+section > h2::after {
+  content: ""; display: block; width: 44px; height: 3px; margin-top: 12px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent-h), transparent);
+}
+h3 { margin: 30px 0 8px; font-size: 19px; line-height: 1.3; font-weight: 650; }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0 0 16px; padding-left: 1.3em; }
+li { margin: 4px 0; }
+li::marker { color: var(--accent-t); }
+strong { font-weight: 650; }
+.muted { color: var(--text-2); }
+.small { font-size: 14px; }
+
+code, kbd { font-family: var(--mono); font-size: 0.9em; }
+code { padding: 2px 7px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); color: #dcd6f5; word-break: break-word; }
+kbd {
+  display: inline-block; min-width: 1.9em; padding: 2px 8px 3px; border-radius: 7px; text-align: center;
+  background: var(--surface-2); border: 1px solid var(--line-2); border-bottom-width: 2px; color: var(--text);
+}
+pre {
+  margin: 0 0 18px; padding: 16px 18px; overflow: auto; border-radius: var(--radius); background: var(--surface);
+  border: 1px solid var(--line); font: 14px/1.7 var(--mono); color: #dcd6f5; tab-size: 4;
+}
+pre code { padding: 0; border: 0; background: none; font-size: inherit; color: inherit; word-break: normal; }
+.pre-note { color: var(--text-3); }
+
+/* ── steps, notes, cards ─────────────────────────────────────────────────────────────────────────────────────── */
+.steps { list-style: none; margin: 22px 0; padding: 0; counter-reset: step; display: grid; gap: 14px; }
+.steps > li {
+  counter-increment: step; position: relative; margin: 0; padding: 18px 20px 18px 74px; border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--surface);
+}
+.steps > li::before {
+  content: counter(step); position: absolute; left: 20px; top: 18px; width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; font-size: 17px; color: #fff;
+  background: linear-gradient(180deg, var(--accent-h), var(--accent-d)); box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+}
+.steps h3 { margin: 0 0 4px; font-size: 18px; }
+.steps p { margin: 0; color: var(--text-2); }
+.steps p + p { margin-top: 8px; }
+
+.note, .warn {
+  margin: 20px 0; padding: 14px 18px; border-radius: 12px; border: 1px solid var(--line-2);
+  border-left: 4px solid var(--accent-h); background: var(--surface);
+}
+.note > :last-child, .warn > :last-child { margin-bottom: 0; }
+.note strong:first-child, .warn strong:first-child { display: block; margin-bottom: 2px; }
+.warn { border-left-color: var(--amber); }
+.warn strong:first-child { color: var(--amber); }
+
+.cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 20px 0; padding: 0; list-style: none; }
+.cards li { margin: 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.cards strong { display: block; margin-bottom: 4px; }
+.cards span { color: var(--text-2); font-size: 15px; }
+
+.table-wrap { margin: 0 0 22px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { padding: 11px 16px; text-align: left; vertical-align: top; }
+thead th { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); background: var(--bg-2); }
+tbody tr + tr > * { border-top: 1px solid var(--line); }
+tbody th { font-weight: 600; white-space: nowrap; }
+td { color: var(--text-2); }
+th .quiet, td .quiet { display: block; margin-top: 2px; color: var(--text-3); font-size: 13px; font-weight: 400; }
+td code { word-break: normal; overflow-wrap: normal; white-space: nowrap; }
+.keys { white-space: nowrap; }
+.keys kbd + kbd { margin-left: 4px; }
+
+details { margin: 0 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+summary { cursor: pointer; padding: 13px 18px; font-weight: 600; border-radius: 12px; }
+summary:hover { background: var(--surface-2); }
+details[open] > summary { border-bottom: 1px solid var(--line); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+details > :not(summary) { margin-left: 18px; margin-right: 18px; }
+details > summary + * { margin-top: 14px; }
+details > :last-child { margin-bottom: 16px; }
+
+/* ── the pictures ────────────────────────────────────────────────────────────────────────────────────────────── */
+figure.shot { margin: 28px 0; }
+figure.shot img {
+  display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line-2);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(124, 58, 237, 0.08);
+  background: var(--surface);
+}
+figure.shot figcaption { margin-top: 12px; }
+figure.shot figcaption strong { display: block; font-size: 17px; }
+figure.shot figcaption span { color: var(--text-2); }
+
+footer { border-top: 1px solid var(--line); background: var(--bg-2); }
+footer .inner { max-width: 1120px; margin: 0 auto; padding: 22px 24px 30px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; color: var(--text-3); font-size: 14px; }
+footer a { color: var(--text-2); }
+.top-link { margin-top: 28px; font-size: 14px; }
+
+@media (max-width: 560px) {
+  .hero__inner { padding: 36px 16px 32px; }
+  .layout { padding: 0 16px 28px; }
+  .steps > li { padding: 16px 16px 16px 16px; }
+  .steps > li::before { position: static; margin-bottom: 10px; }
+  th, td { padding: 10px 12px; }
+  tbody th { white-space: normal; }
+  footer .inner { padding-left: 16px; padding-right: 16px; }
+}
+
+@media print {
+  :root { --bg: #fff; --bg-2: #fff; --surface: #fff; --surface-2: #f2f0f8; --surface-3: #e6e2f2; --line: #d8d4e6; --line-2: #bdb7d6;
+          --text: #15131f; --text-2: #3d3a52; --text-3: #5b5875; --accent-t: #5b21b6; --amber: #8a5a00; }
+  body { background: #fff; color: #15131f; }
+  .hero { background: none; }
+  .hero::before, .toc, .jump, .skip, .top-link { display: none !important; }
+  .layout { display: block; }
+  figure.shot img { box-shadow: none; }
+  figure.shot, .steps > li, .note, .warn, .table-wrap, pre, details { break-inside: avoid; }
+  a { color: #5b21b6; }
+  details > :not(summary) { display: block; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#start">Skip to the guide</a>
+
+<header class="hero">
+  <div class="hero__inner">
+    <div class="brand">
+      <img src="{{logo}}" width="64" height="64" alt="">
+      <div>
+        <div class="brand__name">NOIR</div>
+        <div class="brand__sub">Media Library</div>
+      </div>
+    </div>
+    <h1>The NOIR guide</h1>
+    <p class="hero__lead">Your personal cinematic library. Organize, discover, and enjoy your local anime, movies, and TV series in one beautiful place.</p>
+    <ul class="chips" aria-label="At a glance">
+      <li>Windows 10 and 11, 64-bit</li>
+      <li>No account, no sign-in</li>
+      <li>Works offline</li>
+      <li>Your files are never changed</li>
+    </ul>
+    <div class="jump">
+      <a class="btn btn--primary" href="#start">Start in three steps</a>
+      <a class="btn" href="#folders">Name your folders</a>
+      <a class="btn" href="#watching">Keyboard shortcuts</a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#start">Start in three steps</a></li>
+      <li><a href="#tour">A look inside NOIR</a></li>
+      <li><a href="#folders">Name your folders</a></li>
+      <li><a href="#details">Details and artwork</a></li>
+      <li><a href="#around">Find your way around</a></li>
+      <li><a href="#watching">Watching</a></li>
+      <li><a href="#updates">Keeping it up to date</a></li>
+      <li><a href="#settings">Settings at a glance</a></li>
+      <li><a href="#discord">Discord</a></li>
+      <li><a href="#data">Your data and privacy</a></li>
+      <li><a href="#uninstall">Update, move, uninstall</a></li>
+      <li><a href="#help">If something goes wrong</a></li>
+      <li><a href="#about">About NOIR</a></li>
+    </ol>
+  </nav>
+
+<main id="main">
+
+<section id="start">
+  <h2>Start in three steps</h2>
+  <p>NOIR builds a library out of the folders you already have. There is nothing to import, convert or sign up for.</p>
+  <ol class="steps">
+    <li>
+      <h3>Choose your media folder</h3>
+      <p>The first time NOIR starts it walks you through a short welcome and asks for the folder that holds your movies, series and anime. You can add more folders at any time under <strong>Settings → Library → Media folders</strong>.</p>
+      <p>NOIR only reads these folders. It never deletes, moves or renames your files.</p>
+    </li>
+    <li>
+      <h3>Name each title’s folder <code>Title,category</code></h3>
+      <p>One folder per title, with the category after the last comma: <code>Dune (2021),movie</code> or <code>Frieren, Beyond Journey's End,anime</code>. The <a href="#folders">next sections</a> list every category and show the layout.</p>
+    </li>
+    <li>
+      <h3>Let the library build itself</h3>
+      <p>NOIR reads the names, looks each title up for its poster, description and episode list, and keeps watching your folders for new files. Open a title and press play.</p>
+    </li>
+  </ol>
+  <div class="note">
+    <strong>Posters and details for movies and series need a free TMDB key.</strong>
+    <p>Anime needs none. Without a key NOIR still lists everything from your folder names and shows a typeset title card in place of a poster. <a href="#details">How to add the key</a>.</p>
+  </div>
+</section>
+
+<section id="tour">
+  <h2>A look inside NOIR</h2>
+  <p>Five screens you will use all the time. The pictures were taken in NOIR itself, with a demo library of invented titles and generated artwork.</p>
+
+  <figure class="shot">
+    <img src="{{shot:1}}" width="1200" height="750" decoding="async" alt="NOIR's Home screen: a featured title with a shelf of films and episodes under Continue watching, each with a progress mark.">
+    <figcaption><strong>Pick up where you left off</strong><span>Continue watching, new arrivals and favourites.</span></figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="{{shot:2}}" width="1200" height="750" decoding="async" alt="The Library screen: a shelf of posters from the demo library.">
+    <figcaption><strong>Movies, beautifully shelved</strong><span>Posters and details, fetched once and kept offline.</span></figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="{{shot:3}}" width="1200" height="750" decoding="async" alt="A series page showing the second season of a demo series, with its own poster and the list of seasons.">
+    <figcaption><strong>Series and anime, season by season</strong><span>Every season in order, each with its own poster.</span></figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="{{shot:4}}" width="1200" height="750" decoding="async" alt="The episode list of a season: a picture for each episode, a tick on the watched ones and a progress bar on the one that is half watched.">
+    <figcaption><strong>Every episode, at a glance</strong><span>Thumbnails, watched marks and progress.</span></figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="{{shot:5}}" width="1200" height="750" decoding="async" alt="The player: a file from the demo library playing full window, with a subtitle line and the playback controls showing.">
+    <figcaption><strong>Plays your own files</strong><span>Subtitles, audio tracks, resume and full screen.</span></figcaption>
+  </figure>
+</section>
+
+<section id="folders">
+  <h2>Name your folders</h2>
+  <p>NOIR works from folder names, so a little care here pays off. Use <strong>one folder per title</strong>, named <code>Title,category</code>. The <strong>last comma</strong> separates the category, so a title may contain commas of its own. A year in parentheses is optional, but it helps NOIR pick the right title.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">The four categories</caption>
+      <thead><tr><th scope="col">Category</th><th scope="col">Use it for</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>movie</code></th><td>A film. Details come from TMDB.</td></tr>
+        <tr><th scope="row"><code>series</code></th><td>A TV series, season by season. Details come from TMDB.</td></tr>
+        <tr><th scope="row"><code>anime</code></th><td>An anime series. Details come from AniList.</td></tr>
+        <tr><th scope="row"><code>anime-movie</code></th><td>An anime film. Details come from AniList.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+<pre tabindex="0" aria-label="Example folder layout"><code>Movies/
+  Dune (2021),movie/Dune (2021).mkv
+  Spirited Away (2001),anime-movie/Spirited Away.mkv
+Shows/
+  Breaking Bad (2008),series/
+      Season 1/Breaking Bad S01E01.mkv
+      Season 2/Breaking Bad S02E01.mkv
+  Frieren, Beyond Journey's End,anime/
+      Frieren - 01.mkv        <span class="pre-note">&lt;- numbering that runs straight through is kept and flagged</span></code></pre>
+
+  <h3>Episodes and files</h3>
+  <ul>
+    <li>NOIR reads <code>S01E02</code>, <code>1x02</code> and <code> - 02</code>. Anime that number straight through keep their numbers as written and are flagged <strong>Absolute numbering</strong>. NOIR never turns them into seasons behind your back.</li>
+    <li>Video files it recognises: mkv, mp4, avi, mov, webm, m4v, ts, m2ts, wmv, flv, mpg and mpeg.</li>
+    <li>Subtitle files that sit next to a video are loaded automatically (<strong>Settings → Playback → Load subtitle files next to the video</strong>).</li>
+    <li>Scanning again never creates duplicates. Move or rename a file and NOIR follows it, with the same episode and the same history. A file that disappears is marked <em>missing</em>, never deleted, and comes back by itself when it returns. Titles you no longer want can be removed for good in <strong>Settings → Missing Media Manager</strong>, which never touches your video files.</li>
+  </ul>
+</section>
+
+<section id="details">
+  <h2>Details and artwork</h2>
+  <p>Movies and series are looked up on <strong>TMDB</strong>, anime on <strong>AniList</strong>. NOIR does not blindly take the first search result: when several candidates fit, it asks you to choose, remembers your choice and lets you change it later.</p>
+  <ul>
+    <li>Nothing is made up. A title with no match stays a typeset title card, and an anime episode without a title from the provider is shown as “Episode 01”.</li>
+    <li>Everything NOIR learns is saved on your computer, so the library, the details and the artwork keep working with no network at all.</li>
+    <li>AniList has no episode data. <strong>Settings → Metadata → Borrow anime episode details from TMDB</strong> is an opt-in that fills the gaps, and NOIR labels every place where it is used.</li>
+  </ul>
+
+  <h3>Add your TMDB key</h3>
+  <ol>
+    <li>Sign in at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer">themoviedb.org</a> (a free account) and open <em>Settings → API</em> to get a key. NOIR accepts either the <strong>API Read Access Token</strong> or the <strong>API Key</strong>.</li>
+    <li>In NOIR, open <strong>Settings → Metadata</strong> (or use the step in the first-run welcome) and paste it in.</li>
+    <li>Choose <strong>Test</strong> to ask TMDB whether it accepts the key, then <strong>Save</strong>.</li>
+  </ol>
+  <p class="muted">Save checks the key first: a key that TMDB reaches and refuses is not kept. If TMDB cannot be reached (you are offline), the key is kept and NOIR tells you it could not be checked. The key is stored in a private file in NOIR’s config folder, is never written to the logs and is never shown again, only a hint such as <code>••••c9f2</code>.</p>
+</section>
+
+<section id="around">
+  <h2>Find your way around</h2>
+  <p>The rail on the left leads to <strong>Home</strong>, <strong>Continue watching</strong>, <strong>Library</strong>, <strong>Movies</strong>, <strong>Series</strong>, <strong>Anime</strong>, <strong>Anime movies</strong>, <strong>Favorites</strong>, <strong>Recently added</strong>, <strong>Found in your folders</strong> and <strong>Settings</strong>. Hover a place to see how many titles are behind it. Home adds category shortcuts, a featured title and shelves for what you were watching, what is new and what you saved.</p>
+
+  <ul class="cards">
+    <li><strong>Search</strong><span>Press <kbd>/</kbd> anywhere. It looks through titles, alternative titles, genres and episode titles.</span></li>
+    <li><strong>Sort</strong><span>By title, year, rating, recently added, recently watched or unwatched episodes.</span></li>
+    <li><strong>Filter</strong><span>By category, Unwatched, In progress, Watched, Favorites, Recently added (last 30 days), Missing local files or Available episodes, in any combination.</span></li>
+  </ul>
+
+  <h3>Series, seasons and episodes</h3>
+  <p>A series with several seasons shows <em>Whole series</em>, <em>Season 1</em>, <em>Season 2</em> and so on. A season’s page is the season: its own poster, backdrop, description, release date and score, and its episodes. Switching seasons only reads what is already saved, so it is instant and works offline. At the very end of a season’s page you can <strong>refresh that season</strong> and, for anime, <strong>match it by hand</strong> if the provider did not link it.</p>
+  <p>An episode shows the score its provider gave that episode, small, beside its title. An episode without a score shows nothing at all.</p>
+
+  <h3>Watched marks</h3>
+  <ul>
+    <li>Mark one episode, or one whole season (<em>Mark whole season 2 watched</em> touches that season and no other), or a whole title (<em>Mark all watched</em>). You can also take the marks away.</li>
+    <li><strong>Reset progress</strong> clears the position of a half-watched episode or film without touching its watched mark.</li>
+    <li>“Watched” and “has a file on this computer” are separate facts. Any listed episode can be marked watched, with or without a file, and the mark survives restarts, refreshes, a file turning up later and a file going missing.</li>
+  </ul>
+</section>
+
+<section id="watching">
+  <h2>Watching</h2>
+  <p>Everything plays through <strong>libmpv</strong>, the engine inside the mpv player. Subtitles, audio tracks, speed, aspect ratio, subtitle delay, frame stepping and hardware decoding all come straight from it. The controls hide while a film plays and come back when you move the mouse or press a key.</p>
+  <ul>
+    <li><strong>Resume.</strong> Open something you stopped and it carries on where you left off. A note on the picture says so (“Resumed at 11:04 · Start over”) and fades after about three seconds.</li>
+    <li><strong>Watched.</strong> A film or episode counts as watched once you pass 90 % of it. Change that under <strong>Settings → Playback → Mark as watched at</strong>.</li>
+    <li><strong>Up next.</strong> When an episode ends, NOIR shows what comes next and counts down eight seconds before starting it. <strong>Play now</strong> skips the wait and <strong>Cancel</strong> stops it. You can change the countdown, or switch it off, under <strong>Settings → Playback</strong>.</li>
+  </ul>
+
+  <h3>Keyboard shortcuts</h3>
+  <p>Press <kbd>?</kbd> in NOIR to see this list there.</p>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Keyboard shortcuts</caption>
+      <thead><tr><th scope="col">Keys</th><th scope="col">What they do</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" class="keys"><kbd>/</kbd></th><td>Search (anywhere)</td></tr>
+        <tr><th scope="row" class="keys"><kbd>?</kbd></th><td>Show the shortcuts (anywhere)</td></tr>
+        <tr><th scope="row" class="keys"><kbd>Esc</kbd></th><td>Close a dialog or leave the search box. While playing: leave full screen, then go back</td></tr>
+        <tr><th scope="row" class="keys"><kbd>Space</kbd></th><td>Play or pause</td></tr>
+        <tr><th scope="row" class="keys"><kbd>←</kbd> <kbd>→</kbd></th><td>Seek back or forward (10 seconds unless you change it)</td></tr>
+        <tr><th scope="row" class="keys"><kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd></th><td>Seek by a longer step (60 seconds unless you change it)</td></tr>
+        <tr><th scope="row" class="keys"><kbd>↑</kbd> <kbd>↓</kbd></th><td>Volume</td></tr>
+        <tr><th scope="row" class="keys"><kbd>M</kbd></th><td>Mute</td></tr>
+        <tr><th scope="row" class="keys"><kbd>F</kbd></th><td>Full screen</td></tr>
+        <tr><th scope="row" class="keys"><kbd>C</kbd></th><td>Next subtitle track</td></tr>
+        <tr><th scope="row" class="keys"><kbd>N</kbd> <kbd>P</kbd></th><td>Next or previous episode</td></tr>
+        <tr><th scope="row" class="keys"><kbd>[</kbd> <kbd>]</kbd></th><td>Slower or faster</td></tr>
+        <tr><th scope="row" class="keys"><kbd>.</kbd></th><td>Step one frame, then pause</td></tr>
+        <tr><th scope="row" class="keys"><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd></th><td>Take a screenshot of the film (you can choose another shortcut in Settings → Playback)</td></tr>
+        <tr><th scope="row" class="keys"><kbd>0</kbd> … <kbd>9</kbd></th><td>Jump to 0 % … 90 % of the film</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">The two seek steps are <strong>Short skip</strong> and <strong>Long skip</strong> in Settings → Playback.</p>
+
+  <h3>Screenshots</h3>
+  <p>Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd> while a film plays. The controls disappear at once, the film pauses on that exact frame, and your system’s <em>Save</em> dialog opens, in the folder you used last, with a name made from the title, the episode and the time. Save, and the film carries on; cancel, and it carries on with nothing saved.</p>
+  <ul>
+    <li>The picture is the film’s own frame at its full size, as a PNG (or a JPEG, which makes much smaller files), without subtitles or any of NOIR’s controls.</li>
+    <li>The shortcut and the picture format are in <strong>Settings → Playback → Screenshots</strong>. A shortcut must include <kbd>Ctrl</kbd> or <kbd>Alt</kbd>, so it can never clash with the player’s own keys, and it works on any keyboard layout, Arabic included.</li>
+    <li>A film that was paused stays paused afterwards.</li>
+  </ul>
+</section>
+
+<section id="updates">
+  <h2>Keeping the library up to date</h2>
+  <p>NOIR notices new files by itself, in three ways that cover for one another:</p>
+  <ul>
+    <li><strong>While it is open</strong>, it watches your folders. It waits until a new file has stopped growing before it picks it up.</li>
+    <li><strong>When it starts</strong>, it checks the folders again (on by default), which catches whatever changed while it was closed.</li>
+    <li><strong>Every 30 minutes</strong> (the default; you can change it or switch it off) it sweeps everything once more. This matters on network drives, which often do not announce changes.</li>
+  </ul>
+  <p>New content shows a short notice (about four seconds) with <strong>Import</strong>, <strong>Ignore</strong> and <strong>Review details</strong>. While a film is playing the notice only offers Import and Ignore, and no dialog ever opens over the picture. Ignored items stay ignored until you restore them on the <em>Found in your folders</em> page. New episodes always join the show they belong to.</p>
+
+  <h3>Refreshing details</h3>
+  <p><strong>Settings → Updates</strong> has three separate, remembered switches: <strong>Update New Episodes</strong>, <strong>Update New Shows &amp; Movies</strong> and <strong>Refresh Metadata</strong> (which opens a list where you choose what to refresh). One <strong>Confirm</strong> button then runs, once, only the operations that are switched on, with progress and a result for each. A failure in one stays inside that one. Refreshing keeps your watch history, progress, favorites and local file associations.</p>
+</section>
+
+<section id="settings">
+  <h2>Settings at a glance</h2>
+  <p>Every setting is saved and applied as soon as you change it. Colours are the one exception: you try them first, on the whole application, and keep them with <strong>Apply</strong>.</p>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">What each Settings tab holds</caption>
+      <thead><tr><th scope="col">Tab</th><th scope="col">What is in it</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Library</th><td>Your media folders (add, switch off, remove), the start-up check, the folder watcher, the 30-minute sweep, <em>Add new items automatically</em> (off by default) and the ignored items.</td></tr>
+        <tr><th scope="row">Missing Media Manager</th><td>The titles marked <em>Files missing</em>, with their posters, so you can select the ones you no longer want and remove them from NOIR for good. Your video files and folders are never deleted.</td></tr>
+        <tr><th scope="row">Updates</th><td>The three update switches and the <strong>Confirm</strong> button.</td></tr>
+        <tr><th scope="row">Metadata</th><td>The TMDB key and its connection test, language, adult titles in searches, where anime details come from, anime title language (English, Romaji or Native), borrowing anime episode details from TMDB, and how long fetched details are kept.</td></tr>
+        <tr><th scope="row">Playback</th><td>The status of libmpv, when something counts as watched, resume, up next and its countdown, hardware decoding, starting volume, start muted, the two skip steps, the screenshot shortcut and picture format, preferred audio and subtitle languages, subtitles on by default, and loading subtitle files beside the video.</td></tr>
+        <tr><th scope="row">Notifications</th><td>Whether notices appear, how long they stay, artwork in notices, and a sample notice.</td></tr>
+        <tr><th scope="row">Discord</th><td>The two Rich Presence switches and its status. See <a href="#discord">Discord</a>.</td></tr>
+        <tr><th scope="row">Appearance</th><td>Ten themes, fifteen accent colours and colours of your own, tried live and kept with <strong>Apply</strong> (see below), <strong>Reset to default</strong>, and animations (Full, Reduced or follow the system).</td></tr>
+        <tr><th scope="row">Storage</th><td>How much space the saved artwork and answers take, buttons to clear them, the most artwork to keep, and the exact folders NOIR uses.</td></tr>
+        <tr><th scope="row">Advanced</th><td>How much to record in the log and its latest lines, performance, <em>Reset every setting</em> (your key and your library are untouched) and <strong>About NOIR</strong>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Colours and themes</h3>
+  <p><strong>Settings → Appearance</strong> has ten dark themes (Noir, Midnight, Black, Graphite, Ember, Forest, Ocean, Plum, Wine, and <em>Custom</em>, a background of your own) and fifteen accent colours (violet, indigo, blue, sky, cyan, teal, emerald, lime, amber, orange, red, rose, pink, fuchsia, and a colour of your own).</p>
+  <ul>
+    <li><strong>Try before you keep.</strong> Click anything and the whole application changes at once: the side bar, buttons, switches, progress bars, posters, the player’s controls, dialogs and notices. A bar at the top says it is not saved yet. <strong>Apply</strong> keeps it, <strong>Cancel</strong> puts the old colours back, and so does leaving the screen.</li>
+    <li><strong>Colours of your own.</strong> Pick them with the colour picker (mouse or arrow keys) or type a six-digit code such as <kbd>#7c3aed</kbd>.</li>
+    <li><strong>Always readable.</strong> NOIR stays dark whatever you choose. A background too bright for watching films is shown as a darker version of the same colour, an accent that would vanish into the surfaces is lightened, and the writing on buttons is white or black, whichever reads better. The note under the picker says when that happened.</li>
+    <li><strong>Reset to default</strong> brings back Noir with the violet accent. Your colours are remembered when NOIR is closed and opened again.</li>
+  </ul>
+</section>
+
+<section id="discord">
+  <h2>Discord</h2>
+  <p>NOIR can show on your Discord profile that you are using it and, if you allow that too, what you are watching. It is <strong>off until you turn it on</strong> in <strong>Settings → Discord</strong>, and it asks before it does anything.</p>
+  <ul>
+    <li><strong>Show NOIR on my Discord profile</strong> and <strong>Show what I am watching</strong> are two separate switches. With the second one off the card only says “A private screening”.</li>
+    <li>It talks only to the Discord app on the same computer, so Discord has to be running. NOIR needs no Discord account or token, and sends nothing over the internet for it.</li>
+    <li>Never shared: file names, your library, links or buttons. Of a picture, only its public web address (which Discord loads itself) is passed on, and none at all while you keep the title private.</li>
+    <li>The card is cleared when you switch it off, withdraw your consent or close NOIR.</li>
+  </ul>
+</section>
+
+<section id="data">
+  <h2>Your data and privacy</h2>
+  <p>NOIR has no account and no usage tracking, and it has no automatic updater. The only things that ever leave your computer are the lookups it needs to describe a title:</p>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">What leaves your computer</caption>
+      <thead><tr><th scope="col">Service</th><th scope="col">What for</th><th scope="col">What is sent</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">TMDB<span class="quiet">api.themoviedb.org</span></th><td>Finds the right movie or series for a folder and fetches its description, rating, genres and episode titles.</td><td>The title and year from the folder name, with your TMDB key as TMDB requires. Never file paths, file names or what you watch.</td></tr>
+        <tr><th scope="row">AniList<span class="quiet">graphql.anilist.co</span></th><td>Finds the right anime for a folder and fetches its description, rating, genres and artwork.</td><td>The anime title from the folder name. Never file paths, file names or what you watch.</td></tr>
+        <tr><th scope="row">Artwork<span class="quiet">image.tmdb.org, s4.anilist.co</span></th><td>Downloads posters, backdrops and episode stills once and keeps them on this computer.</td><td>Only the address of the image.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">The same list is in NOIR under Settings → Advanced → About NOIR.</p>
+
+  <h3>Where NOIR keeps its files</h3>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Where NOIR keeps its files</caption>
+      <thead><tr><th scope="col"></th><th scope="col">Installed version</th><th scope="col">Portable version</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Library and settings</th><td><code>%APPDATA%\noir</code></td><td><code>NOIR-Data\data</code> and <code>NOIR-Data\config</code></td></tr>
+        <tr><th scope="row">Artwork</th><td><code>%LOCALAPPDATA%\noir\cache</code></td><td><code>NOIR-Data\cache</code></td></tr>
+        <tr><th scope="row">Web view</th><td><code>%LOCALAPPDATA%\app.noir.desktop</code></td><td><code>NOIR-Data\webview</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Paste <code>%APPDATA%\noir</code> into the Explorer address bar to open the folder. <strong>Settings → Storage</strong> shows the exact paths on your computer. Your movies, series and anime are never moved, renamed or changed.</p>
+</section>
+
+<section id="uninstall">
+  <h2>Update, move and uninstall</h2>
+  <h3>Updating</h3>
+  <p>Run the newer installer over the old one. Your library, watch history, settings and artwork stay where they are.</p>
+
+  <h3>Uninstalling</h3>
+  <p>Open <strong>Settings → Apps → Installed apps</strong> (on Windows 10: <em>Apps &amp; features</em>), choose <strong>NOIR</strong> and then <strong>Uninstall</strong>. The uninstaller has an unticked box, <strong>Delete the application data</strong>. Leave it unticked to keep your library, watch history and settings for next time. Tick it to remove them too, along with the saved artwork. Your own movie, series and anime files are never touched either way.</p>
+
+  <h3>The portable version</h3>
+  <p>Unzip it anywhere, including a USB drive, and run <code>NOIR.exe</code>. Everything NOIR stores goes into the <code>NOIR-Data</code> folder beside it, so moving the folder moves your library. There is nothing to uninstall: delete the folder. The file <code>noir-portable.txt</code> next to the program is what switches this mode on. It needs the WebView2 runtime (see <a href="#help">below</a>) to be installed already.</p>
+
+  <details>
+    <summary>Silent install and uninstall (for scripts)</summary>
+    <p><code>NOIR-Setup-x64.exe /S</code> installs without showing any page. <code>uninstall.exe /S</code>, in the install folder, removes NOIR silently and keeps your data; add <code>/DELETEAPPDATA</code> to remove the data as well.</p>
+  </details>
+</section>
+
+<section id="help">
+  <h2>If something goes wrong</h2>
+
+  <details>
+    <summary>Windows says “Windows protected your PC”</summary>
+    <p>NOIR is not code-signed (a signature needs a paid certificate), so SmartScreen shows this for a program it has not seen before. Choose <strong>More info</strong>, then <strong>Run anyway</strong>. The SHA-256 checksum that comes with the download lets you confirm the file is the one that was published.</p>
+  </details>
+  <details>
+    <summary>NOIR does not open (portable version)</summary>
+    <p>NOIR draws its window with Microsoft’s WebView2 runtime. Windows 11 and up-to-date Windows 10 have it. The installer fetches it if it is missing (it needs an internet connection once). The portable version cannot, so if it does not start, install the <em>Microsoft Edge WebView2 Runtime</em> (Evergreen) from Microsoft.</p>
+  </details>
+  <details>
+    <summary>A film plays with sound but no picture, or does not play</summary>
+    <p>Open <strong>Settings → Playback</strong>. It says whether libmpv was found and how the picture is being drawn. If it reports a problem, the note under it says why. Then open the newest file in <code>%APPDATA%\noir\logs</code> (portable: <code>NOIR-Data\data\logs</code>) and keep it with any bug report.</p>
+  </details>
+  <details>
+    <summary>Video is choppy</summary>
+    <p>Try switching <strong>Hardware decoding</strong> in Settings → Playback, or play a smaller file. On a slow computer you can also limit the picture to 1280 × 720 by setting the environment variable <code>NOIR_STREAM_MAX_PIXELS</code> to <code>921600</code> before you start NOIR.</p>
+  </details>
+  <details>
+    <summary>No posters or details</summary>
+    <p>Add a TMDB key under Settings → Metadata and use <strong>Test</strong>. Anime needs no key. Titles you have already looked up keep working offline.</p>
+  </details>
+  <details>
+    <summary>An episode shows the show’s picture, or only “Episode 06”</summary>
+    <p>The provider has no picture or name for that episode. AniList lists only some episodes; on the title’s page, <strong>Fill in from TMDB</strong> borrows the rest when the title can be matched there. A picture that could not be fetched is tried again by itself, and with <strong>Try again now</strong> in Settings → Storage, which also says why each one failed.</p>
+  </details>
+  <details>
+    <summary>New files are not noticed on a network drive</summary>
+    <p>Network shares often do not announce changes. Keep <strong>Check everything again</strong> switched on in Settings → Library: the sweep and the check at start-up find the new files.</p>
+  </details>
+  <details>
+    <summary>A title ends in “…”</summary>
+    <p>Hover over it, or move to it with the keyboard, to read it in full.</p>
+  </details>
+</section>
+
+<section id="about">
+  <h2>About NOIR</h2>
+  <p>NOIR is free software under the <strong>MIT licence</strong>. Video is played by <strong>libmpv</strong>, which is included as <code>libmpv-2.dll</code> under the LGPL 2.1. The licence texts, and the notice for libmpv, are in the <code>licenses</code> folder next to NOIR. The version number is under <strong>Settings → Advanced → About NOIR</strong>.</p>
+  <p class="top-link"><a href="#start">Back to the top of the guide</a></p>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <div class="inner">
+    <span>Copyright (c) 2026 Nawfal and NOIR contributors. MIT licence.</span>
+    <span>NOIR never changes your files.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var links = {};
+  Array.prototype.forEach.call(document.querySelectorAll('.toc a[href^="#"]'), function (a) {
+    links[a.getAttribute('href').slice(1)] = a;
+  });
+  var current = null;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting || !links[e.target.id]) return;
+      if (current) current.removeAttribute('aria-current');
+      current = links[e.target.id];
+      current.setAttribute('aria-current', 'location');
+    });
+  }, { rootMargin: '-15% 0px -75% 0px' });
+  Array.prototype.forEach.call(document.querySelectorAll('main section[id]'), function (s) { io.observe(s); });
+})();
+</script>
+</body>
+</html>

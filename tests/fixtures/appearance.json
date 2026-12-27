@@ -1,0 +1,6 @@
+{
+  "_about": "The backgrounds and accent colours on offer. Checked against crates/noir-core/src/config/settings.rs (THEMES, ACCENTS) and src/app/theme.ts, so the stored names, the settings validation and the interface's tables cannot drift apart.",
+  "themes": ["noir", "midnight", "amoled", "graphite", "ember", "forest", "ocean", "plum", "wine", "custom"],
+  "accents": ["violet", "indigo", "blue", "sky", "cyan", "teal", "emerald", "lime", "amber", "orange", "red", "rose", "pink", "fuchsia", "custom"],
+  "defaults": { "theme": "noir", "accent": "violet", "customAccent": "#7c3aed", "customBackground": "#0b0b14" }
+}

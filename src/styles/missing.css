@@ -1,0 +1,67 @@
+/* ---- Missing Media Manager ------------------------------------------------------------- */
+
+/* the Settings section */
+.mm-about { display: grid; gap: 10px; padding-top: 18px; margin-top: 6px; border-top: 1px solid var(--line); }
+.mm-about h3 { font-size: 15px; }
+.mm-about ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--text-2); font-size: 13.5px; line-height: 1.5; }
+.mm-about__safe { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 0; color: var(--text-2); font-size: 13.5px; }
+.mm-about__safe svg { flex: none; color: var(--ok); margin-top: 1px; }
+
+/* the page */
+.mm { display: grid; gap: 20px; align-content: start; max-width: 980px; }
+.mm__head { display: grid; gap: 14px; }
+.mm__head > .btn { justify-self: start; margin-left: -10px; }
+.mm__head .muted { margin-top: 6px; max-width: 72ch; font-size: 14px; line-height: 1.55; }
+.mm__loading { display: grid; gap: 12px; }
+
+/* the toolbar stays in view while a long list scrolls */
+.mm__bar {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px;
+  padding: 12px 16px; border-radius: var(--r-panel); background: var(--bg-raised); border: 1px solid var(--line-strong);
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.7);
+}
+.mm__bar-left { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; min-width: 0; }
+.mm__count { color: var(--text); font-weight: 650; font-size: 14px; font-variant-numeric: tabular-nums; margin-left: 4px; }
+/* the one action that cannot be taken back is the loudest thing on the page */
+.mm__delete { --btn-bg: var(--danger); --btn-fg: var(--on-danger); --btn-bd: transparent; font-weight: 700; }
+.mm__delete:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 86%, white); }
+.mm__delete:disabled { --btn-bg: var(--danger-soft); --btn-fg: var(--danger); opacity: 0.6; }
+
+.mm__groups { display: grid; gap: 30px; }
+.mm__group { display: grid; gap: 10px; }
+.mm__group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline: 4px; }
+.mm__group-head h2 { font-size: 18px; }
+.mm__group-all { font-size: 13px; color: var(--text-2); font-weight: 600; }
+
+.mrows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mrow { border-radius: var(--r-panel); background: var(--surface); border: 1px solid var(--line); transition: background var(--t-fast), border-color var(--t-fast); content-visibility: auto; contain-intrinsic-size: auto 104px; }
+.mrow:hover { background: var(--surface-2); }
+.mrow[data-selected] { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent-text) 55%, transparent); }
+.mrow:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.mrow__label { display: flex; align-items: center; gap: 16px; padding: 12px 16px 12px 14px; cursor: pointer; min-width: 0; }
+.mrow__poster { flex: none; width: 56px; border-radius: 6px; overflow: hidden; background: var(--surface-3); box-shadow: 0 0 0 1px var(--line); }
+.mrow__text { min-width: 0; display: grid; gap: 6px; }
+.mrow__title { font-weight: 650; font-size: 15.5px; overflow-wrap: anywhere; }
+.mrow__badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.mrow__path { color: var(--text-2); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mrow__facts { color: var(--text-3); font-size: 12.5px; }
+
+/* the confirmation */
+.mm-confirm { display: grid; gap: 14px; font-size: 14px; line-height: 1.55; }
+.mm-confirm p { margin: 0; }
+.mm-confirm__titles { margin: 0; padding: 10px 14px; list-style: none; display: grid; gap: 3px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); max-height: 168px; overflow: auto; font-weight: 600; }
+.mm-confirm__titles li, .mm-confirm__list li { position: relative; padding-left: 16px; }
+.mm-confirm__titles li::before, .mm-confirm__list li::before { content: ''; position: absolute; left: 3px; top: 0.7em; width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); }
+.mm-confirm__list li::before { background: var(--accent); }
+.mm-confirm__lead { color: var(--text-2); margin-bottom: 6px !important; }
+.mm-confirm__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; color: var(--text-2); font-size: 13.5px; }
+.mm-confirm__safe { display: flex; align-items: flex-start; gap: 10px; color: var(--text); }
+.mm-confirm__safe svg { flex: none; color: var(--ok); margin-top: 2px; }
+.mm-confirm__go { --btn-bg: var(--danger); --btn-fg: var(--on-danger); --btn-bd: transparent; font-weight: 700; }
+.mm-confirm__go:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 86%, white); }
+
+@media (max-width: 640px) {
+  .mrow__label { gap: 12px; padding: 10px 12px; }
+  .mrow__poster { width: 46px; }
+  .mm__bar { padding: 10px 12px; }
+}

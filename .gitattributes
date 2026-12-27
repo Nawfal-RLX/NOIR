@@ -1,0 +1,12 @@
+# The sources are LF everywhere. Without this, a checkout on Windows can turn the shell and Python scripts,
+# the installer sources and the lock files into CRLF, which breaks the ones that bash or the build reads.
+* text=auto eol=lf
+
+# Pictures and icons are binary: never converted, never diffed as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.icns binary
+*.woff2 binary

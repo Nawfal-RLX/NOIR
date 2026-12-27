@@ -1,0 +1,132 @@
+/* ---- the window: icon rail, top bar, scrolling content --------------------------------- */
+.shell {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  background: var(--bg);
+}
+.shell__main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.shell__content { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; outline: none; overscroll-behavior: contain; }
+/*
+ * Windows (WebView2): a scrollbar takes its width out of the page. A page's grid of posters sizes its cards from
+ * that width, and the height of the cards decides whether the page needs a scrollbar at all. When a page is
+ * about as tall as the window, the two keep undoing each other: the scrollbar appears, the cards get narrower and
+ * shorter, the page now fits, the scrollbar goes, the cards get wider and taller, the scrollbar appears … every
+ * frame, and every card in the list shakes. A window that is about as tall as the page is what a full-screen
+ * window on a big display is, which is why it was only ever seen in full screen.
+ * Reserving the scrollbar's room all the time takes the page's width out of that circle: it is the same with and
+ * without a scrollbar, so there is nothing to flip. (WebKitGTK on Linux draws overlay scrollbars that take no
+ * room and never had the problem, so the rule is not written for it.)
+ */
+html[data-platform='windows'] .shell__content { scrollbar-gutter: stable; }
+
+.skip-link {
+  position: absolute; z-index: 300; left: 12px; top: -56px; padding: 10px 16px; border: 0; border-radius: var(--r-control);
+  background: var(--accent); color: var(--on-accent); font-weight: 700; transition: top var(--t-fast) var(--ease);
+}
+.skip-link:focus-visible { top: 12px; }
+
+/* rail */
+.rail {
+  position: relative; z-index: 40; display: flex; flex-direction: column; align-items: center; gap: 22px;
+  padding: 14px 0 16px; background: var(--bg-raised); border-right: 1px solid var(--line);
+}
+.rail__logo { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; }
+.rail__logo:hover { background: var(--surface); }
+.rail__list { display: grid; gap: 6px; }
+.rail__list--end { margin-top: auto; }
+.rail__link {
+  position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px;
+  color: var(--text-3); transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.rail__link:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+.rail__link.active { color: var(--accent-text); background: var(--accent-soft); }
+.rail__link.active::before {
+  content: ''; position: absolute; left: -11px; top: 11px; bottom: 11px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent-text);
+}
+.rail__badge {
+  position: absolute; top: 3px; right: 1px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px; background: var(--new); color: #1c1100; font-size: 11px; font-weight: 800; line-height: 1; pointer-events: none;
+}
+
+/* a short window: the rail closes up instead of running out of the window */
+@media (max-height: 800px) {
+  .rail { gap: 12px; padding: 10px 0 12px; }
+  .rail__logo, .rail__link { width: 42px; height: 42px; }
+  .rail__list { gap: 3px; }
+  .rail__link.active::before { top: 9px; bottom: 9px; }
+}
+@media (max-height: 640px) {
+  .rail { gap: 8px; padding: 8px 0 10px; }
+  .rail__logo, .rail__link { width: 38px; height: 38px; }
+  .rail__list { gap: 2px; }
+  .rail__link.active::before { top: 8px; bottom: 8px; }
+}
+
+/* top bar */
+.topbar {
+  position: relative; z-index: 30; display: flex; flex: none; align-items: center; gap: 14px; height: var(--topbar-h);
+  padding: 0 var(--page-pad) 0 14px; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.topbar__nav { display: flex; gap: 2px; }
+.topbar__status { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.gsearch { position: relative; flex: 1 1 auto; max-width: 540px; }
+.gsearch__list {
+  position: absolute; z-index: 60; top: calc(100% + 8px); left: 0; right: 0; display: grid; gap: 2px; max-height: 72vh; overflow: auto;
+  padding: 6px; border-radius: 14px; background: var(--surface-2); box-shadow: var(--shadow-pop);
+}
+.gsearch__item {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 8px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--text); text-align: left;
+}
+.gsearch__item:hover, .gsearch__item[data-active='true'] { background: var(--surface-3); }
+/* the result the keyboard is on says its whole name */
+.gsearch__item[data-active='true'] .truncate { white-space: normal; }
+/* `.art` (media.css, loaded later) is 100% wide: the extra class keeps the thumbnail small */
+.gsearch__item .gsearch__art { width: 34px; flex: none; border-radius: 4px; }
+.gsearch__text { display: grid; min-width: 0; font-size: 13px; }
+.gsearch__text strong { font-weight: 600; font-size: 13.5px; }
+.gsearch__all { width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--accent-text); font-weight: 600; text-align: left; }
+.gsearch__all:hover { background: var(--surface-3); }
+
+.status-chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 12px; border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-2); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+}
+.status-chip:hover { color: var(--text); background: var(--surface-2); }
+.status-chip__spin { color: var(--accent-text); animation: spin 1.2s linear infinite; }
+.status-chip--offline { color: var(--warn); border-color: rgb(251 191 36 / 0.35); background: rgb(251 191 36 / 0.08); }
+.status-chip--offline:hover { color: var(--warn); background: rgb(251 191 36 / 0.14); }
+
+/* ---- toasts: bottom right, never a modal ------------------------------------------------- */
+.toasts {
+  position: fixed; z-index: 120; right: 24px; bottom: 24px; display: grid; gap: 10px; width: min(400px, calc(100vw - 48px)); pointer-events: none;
+}
+.toast {
+  position: relative; pointer-events: auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px;
+  padding: 14px 10px 14px 14px; overflow: hidden; border-radius: 14px; background: var(--surface-2); box-shadow: var(--shadow-pop);
+  animation: toast-in var(--t-med) var(--ease);
+}
+.toast__image { width: 44px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 5px; background: var(--surface-3); }
+.toast__icon { margin-top: 2px; color: var(--accent-text); }
+.toast--success .toast__icon { color: var(--ok); }
+.toast--warning .toast__icon { color: var(--warn); }
+.toast--error .toast__icon { color: var(--danger); }
+.toast__text { display: grid; gap: 3px; min-width: 0; }
+.toast__text strong { font-weight: 650; overflow-wrap: anywhere; }
+.toast__text .muted { font-size: 13px; overflow-wrap: anywhere; }
+.toast__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.toast .btn--ghost:hover:not(:disabled) { background: var(--surface-3); }
+.toast__close { width: 28px; height: 28px; }
+.toast__timer { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--accent-text); opacity: 0.7; transform-origin: left; animation: toast-timer linear forwards; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes toast-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* lists of files (discovery review, details) */
+.file-list { display: grid; gap: 2px; max-height: 280px; overflow: auto; padding: 6px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.file-list li { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 8px; border-radius: 8px; font-size: 13px; }
+.file-list li:hover { background: var(--surface-2); }
+.file-list li > svg { flex: none; color: var(--text-3); }
+.file-list li .truncate { flex: 1; min-width: 0; }

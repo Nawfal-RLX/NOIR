@@ -1,0 +1,140 @@
+# NOIR for Windows: build the installer and the portable zip, test them under Wine, and smoke-test them on a real
+# Windows runner.
+#
+# STATUS: NEVER RUN. Nobody has run this workflow, on GitHub or anywhere else, so it has not been shown to work as a
+# workflow. In the "build" job, the build step and the three test steps are the commands that were run by hand on
+# Ubuntu 24.04 with Wine 9.0, in this order (see docs/WINDOWS.md and scripts/installer/README.md); the set-up around
+# them (the actions, the apt packages, `npm ci`, a rustup that can add the Windows target) was NOT run as written here.
+# The "smoke-windows" job has never touched a real Windows machine, and the script it runs,
+# scripts/windows/installer-smoke.mjs, has never been run at all, not even under Wine.
+# Expect to fix small things the first time, and read the job summary, which says which checks passed.
+#
+# Because of that it only runs when someone starts it (Actions > Windows release > Run workflow), never by itself.
+# Once a run has passed, a tag trigger can be added under `on:` (push: tags: ['v*']).
+# It publishes nothing: the results are attached to the run as artifacts.
+
+name: Windows release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the installer and the portable zip, test them under Wine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.97.0
+          targets: x86_64-pc-windows-gnu
+
+      - name: System packages (MinGW, NSIS, Wine, a virtual display)
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            nsis p7zip-full curl \
+            gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64 gcc-mingw-w64-i686 \
+            wine wine64 wine32:i386 xvfb xdotool imagemagick ffmpeg
+
+      - name: Python packages for the installer pictures
+        run: python -m pip install pillow numpy fonttools brotli
+
+      - run: npm ci
+
+      - name: libmpv (downloaded, and checked against vendor/windows/libmpv.lock.json)
+        run: node scripts/windows/fetch-libmpv.mjs
+
+      - name: Installer skin plugin, pictures and guide
+        run: |
+          npm run installer:plugin
+          npm run installer:art
+          npm run installer:template
+          git diff --exit-code src-tauri/windows/installer.nsi || echo "::warning::installer.nsi is not what make-template.py generates"
+
+      - name: Build noir.exe, stage the files, bundle the installer, make the portable zip
+        run: |
+          source scripts/windows/cross-env.sh
+          node scripts/windows/stage.mjs
+          npx tauri build --target x86_64-pc-windows-gnu --no-bundle
+          mkdir -p target-win/pre-bundle
+          cp target-win/x86_64-pc-windows-gnu/release/noir.exe target-win/pre-bundle/
+          npx tauri bundle --target x86_64-pc-windows-gnu --bundles nsis
+          mkdir -p release
+          cp target-win/x86_64-pc-windows-gnu/release/bundle/nsis/NOIR_*_x64-setup.exe release/NOIR-Setup-x64.exe
+          python3 scripts/windows/make-portable.py target-win/pre-bundle/noir.exe \
+            target-win/x86_64-pc-windows-gnu/release/WebView2Loader.dll release/NOIR-Portable-x64.zip
+          (cd release && sha256sum NOIR-Setup-x64.exe NOIR-Portable-x64.zip | tee SHA256SUMS.txt)
+
+      - name: Installer under Wine - install, upgrade, uninstall, data deletion, portable zip
+        run: |
+          NOIR_BUILT_EXE=target-win/pre-bundle/noir.exe \
+            bash scripts/windows/installer-test.sh release/NOIR-Setup-x64.exe release/NOIR-Portable-x64.zip
+
+      - name: Installer under Wine - every page, with pictures
+        run: bash scripts/installer/test-pages.sh release/NOIR-Setup-x64.exe release/installer-pages
+
+      - name: Library loader under Wine - planted DLLs, missing companions, the Vulkan stand-in, a real video
+        run: |
+          ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=320x180:rate=24:duration=4 \
+            -f lavfi -i sine=frequency=440:duration=4 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest "$RUNNER_TEMP/clip.mp4"
+          scripts/windows/loader-security-test.sh vendor/windows/libmpv-2.dll "" "$RUNNER_TEMP/clip.mp4"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: noir-windows-release
+          path: |
+            release/
+            target-win/installer-test.log
+            target-win/loader-security.log
+          if-no-files-found: warn
+
+  smoke-windows:
+    name: Smoke test on a real Windows runner (never run)
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: noir-windows-release
+          path: artifacts
+
+      - name: Install, check, upgrade, uninstall, delete data, unpack the zip
+        shell: pwsh
+        env:
+          NOIR_SMOKE_I_UNDERSTAND: '1'
+        run: |
+          node scripts/windows/installer-smoke.mjs `
+            --installer artifacts/release/NOIR-Setup-x64.exe `
+            --portable artifacts/release/NOIR-Portable-x64.zip `
+            --out smoke-out
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: noir-windows-smoke
+          path: smoke-out/
+          if-no-files-found: warn
