@@ -1,0 +1,90 @@
+[package]
+name = "noir-core"
+description = "NOIR core: library scanning, metadata, persistence and libmpv playback (UI independent)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[lib]
+name = "noir_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "noir-devserver"
+path = "src/bin/devserver.rs"
+required-features = ["devserver"]
+
+[features]
+default = []
+# Headless HTTP shim around the same engine the desktop shell uses. Used for
+# browser based UI testing (Playwright) and as a smoke-test harness. Never
+# shipped with the desktop application.
+devserver = ["dep:axum", "dep:tokio-stream", "dep:async-stream", "tokio/signal"]
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "io-util"] }
+tokio-util = "0.7"
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+dotenvy = "0.15"
+fastrand = "2"
+# the ordinary form of a Windows path (C:\Movies, not \\?\C:\Movies); a plain canonicalize elsewhere
+dunce = "1"
+
+# Persistence
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros", "derive"] }
+
+# Network (TMDB REST + AniList GraphQL)
+reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls", "gzip"] }
+httpdate = "1"
+
+# Filesystem and parsing
+notify = "8"
+walkdir = "2"
+regex = "1"
+strsim = "0.11"
+unicode-normalization = "0.1"
+sha2 = "0.10"
+hex = "0.4"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+tracing-appender = "0.2"
+
+# Playback: libmpv is loaded at runtime so a missing library degrades gracefully.
+libloading = "0.8"
+
+# Optional dev server
+axum = { version = "0.8", optional = true, default-features = false, features = ["http1", "json", "tokio", "query"] }
+tokio-stream = { version = "0.1", optional = true }
+async-stream = { version = "0.3", optional = true }
+
+# The C runtime's `setlocale`, for the numeric locale libmpv requires (see src/locale.rs)
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# Windows: which DLLs are loaded (see src/playback/ffi.rs) and the system's random generator, which makes
+# the secret of the picture stream (src/playback/stream.rs)
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_LibraryLoader",
+    "Win32_System_SystemInformation",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+wiremock = "0.6"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "io-util", "test-util"] }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "warn"

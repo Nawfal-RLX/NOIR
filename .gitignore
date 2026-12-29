@@ -1,0 +1,117 @@
+# What stays out of version control: build output, dependencies, caches, local data, secrets, personal
+# media, compiled files and editor or system litter. Everything the application needs in order to be
+# built is tracked, including Cargo.lock, package-lock.json, the database migrations, the icons and the
+# other static assets.
+
+# ---- Rust and Tauri build output -------------------------------------------------------------------------
+/target/
+/target-win/
+/src-tauri/target/
+/src-tauri/gen/
+**/*.rs.bk
+
+# ---- Node.js: dependencies and interface build output -----------------------------------------------------
+/node_modules/
+/dist/
+/dist-*/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ---- libmpv for Windows is downloaded and checked by `node scripts/windows/fetch-libmpv.mjs`, never stored ---
+# Only the lock file (the exact release and its SHA-256) is tracked.
+/vendor/windows/*
+!/vendor/windows/libmpv.lock.json
+
+# ---- Release and test output ------------------------------------------------------------------------------
+/release/
+/fullscreen-out/
+/smoke-out/
+/test-results/
+/playwright-report/
+/coverage/
+/*.tar.gz
+/*.tgz
+/*.zip
+
+# ---- Local data, demo libraries and secrets ----------------------------------------------------------------
+# NOIR keeps its database, cache and credential outside the project. These patterns catch them if
+# NOIR_DATA_DIR is pointed inside a checkout, and the demo library made by `npm run dev:stack`.
+/.demo/
+/NOIR-Data/
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+secrets.json
+/logs/
+*.log
+
+# ---- Environment files: real values never belong in the repository (the example file does) -------------------
+.env
+.env.*
+!.env.example
+
+# ---- Personal media: test clips are generated into temporary folders, never committed -----------------------
+# (.ts is TypeScript in this project, so MPEG transport streams are deliberately not listed.)
+*.mkv
+*.mp4
+*.avi
+*.mov
+*.m4v
+*.webm
+*.wmv
+*.flv
+*.mpg
+*.mpeg
+*.m2ts
+*.srt
+*.ass
+*.ssa
+*.vtt
+
+# ---- Compiled files, installers and packages -------------------------------------------------------------
+*.exe
+*.dll
+*.msi
+*.deb
+*.rpm
+*.AppImage
+*.dmg
+*.pkg
+*.7z
+*.whl
+*.pyc
+__pycache__/
+
+# ---- Temporary files, caches and crash dumps -------------------------------------------------------------
+*.tmp
+*.temp
+*.bak
+*~
+.cache/
+.eslintcache
+/core
+/core.[0-9]*
+/vgcore.*
+
+# ---- Editors and operating systems -------------------------------------------------------------------------
+.idea/
+.vscode/
+.fleet/
+.history/
+*.code-workspace
+*.swp
+*.swo
+.DS_Store
+.AppleDouble
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.directory
+.fuse_hidden*
+.nfs*

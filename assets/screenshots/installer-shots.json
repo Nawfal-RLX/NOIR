@@ -1,0 +1,53 @@
+{
+  "bin": "noir-e2e-final",
+  "display": "1440x900",
+  "pictures": [
+    {
+      "file": "shot-1-home.png",
+      "shows": "Home: Continue watching with progress marks, below the featured title"
+    },
+    {
+      "file": "shot-2-library.png",
+      "shows": "Library: the poster shelf of the demo library"
+    },
+    {
+      "file": "shot-3-season.png",
+      "shows": "A series season by season: \"The Long Winter\", Season 2 of Tidewater Signals, with its own poster"
+    },
+    {
+      "file": "shot-4-episodes.png",
+      "shows": "Episodes: thumbnails, a watched mark, and a partly watched episode with its progress"
+    },
+    {
+      "file": "shot-5-player.png",
+      "shows": "The player: a file of the demo library playing, with its subtitle and the controls showing"
+    }
+  ],
+  "results": [
+    {
+      "name": "the demo library holds the titles the pictures need",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the places in six films and episodes were remembered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the file the player shows is in the library",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the player was playing when the picture was taken",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the page reported no script errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+name: Feature request
+description: Suggest an idea or an improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the idea. NOIR keeps to a few rules (libmpv is the only player, user files are never touched,
+        nothing is made up, the network is only for TMDB and AniList); `CONTRIBUTING.md` in the repository lists them.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The problem or the need, rather than the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like NOIR to do?
+      description: How you imagine it working, with an example if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried or considered?
+      description: Workarounds, or other ways to solve it.
+    validations:
+      required: false
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Which platform is this for?
+      options:
+        - Windows
+        - Linux
+        - Both
+        - Not platform-specific
+    validations:
+      required: false

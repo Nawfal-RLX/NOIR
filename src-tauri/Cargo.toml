@@ -1,0 +1,47 @@
+[package]
+name = "noir"
+description = "NOIR — offline-first, cinematic local media library (Tauri 2 desktop shell)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+default-run = "noir"
+build = "build.rs"
+
+[lib]
+name = "noir_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "noir"
+path = "src/main.rs"
+
+[features]
+default = []
+# Test-only remote-eval control channel used by the end-to-end harness.
+# Never enabled in release builds.
+e2e = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+noir-core = { path = "../crates/noir-core" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+tracing = "0.1"
+anyhow = "1"
+percent-encoding = "2"
+
+# Native video surface (GtkGLArea + libmpv render API) lives in the shell because
+# it needs the window toolkit; versions must match the ones Tauri/wry resolve to.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+gdk = "0.18"
+glib = "0.18"
+webkit2gtk = "2.0"
+libloading = "0.8"

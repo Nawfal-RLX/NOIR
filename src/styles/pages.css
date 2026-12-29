@@ -1,0 +1,28 @@
+/* ---- page scaffolding ------------------------------------------------------------------- */
+.page { min-height: 100%; }
+.page--center { display: grid; place-items: center; }
+.page__pad { padding-inline: var(--page-pad); }
+.page__shelves { display: grid; gap: 36px; padding-block: 30px 64px; }
+.page-title { font-size: clamp(30px, 3.2vw, 42px); font-stretch: 72%; font-weight: 800; line-height: 1; letter-spacing: 0; }
+
+/* ---- library pages ---------------------------------------------------------------------- */
+.lib-head { display: grid; gap: 16px; padding-top: 28px; }
+.lib-head__title { display: flex; align-items: baseline; gap: 14px; }
+.lib-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.lib-tools__search { flex: 1 1 260px; max-width: 420px; }
+.lib-tools__sort { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.lib-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lib-body { padding-block: 22px 64px; }
+.lib-skeleton, .search-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 22px; }
+
+/* ---- search page ------------------------------------------------------------------------ */
+.hit-list { display: grid; gap: 6px; }
+.hit { display: flex; align-items: baseline; gap: 14px; padding: 10px 14px; border-radius: 10px; background: var(--surface); color: var(--text); text-decoration: none; }
+.hit:hover { background: var(--surface-2); text-decoration: none; }
+
+/* ---- boot and failure screens ------------------------------------------------------------ */
+.splash { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: var(--bg); overflow: hidden; }
+/* the content area while a screen's code is on its way (the rail and the top bar stay) */
+.content-wait { min-height: 50vh; display: grid; place-items: center; }
+.splash__mark { position: relative; display: grid; justify-items: center; gap: 16px; }
+.splash__word { font-size: 46px; letter-spacing: 0.2em; padding-left: 0.2em; }

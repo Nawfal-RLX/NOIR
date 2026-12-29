@@ -1,0 +1,238 @@
+/* ---- the player screen -------------------------------------------------------------------
+   libmpv draws the film into a native surface behind the page. While that surface exists the
+   page is see-through (`html.is-playing`); every control below is ordinary web UI on top of it.
+   Text over the film is always light, whatever the theme. */
+
+html.is-playing,
+html.is-playing body,
+html.is-playing #root { background: transparent; }
+
+.player {
+  position: fixed; inset: 0; overflow: hidden; color: #fff;
+  background: #000; /* nothing behind the page: a black stage (the engine runs without a window) */
+  user-select: none; -webkit-user-select: none;
+}
+.player[data-surface='native'] { background: transparent; }
+.player--idle { cursor: none; }
+.player__stage { position: absolute; inset: 0; }
+
+/* the controls fade after a while; a hidden control can neither be hit nor focused */
+.player__top, .player__bottom, .player__scrim {
+  transition: opacity var(--t-med) var(--ease);
+}
+.player--bare .player__top, .player--bare .player__bottom, .player--bare .player__scrim {
+  opacity: 0; visibility: hidden; transition: opacity 0.35s var(--ease), visibility 0s linear 0.35s;
+}
+
+.player__scrim { position: absolute; left: 0; right: 0; pointer-events: none; }
+.player__scrim--top { top: 0; height: 190px; background: linear-gradient(to bottom, rgb(0 0 0 / 0.74), transparent); }
+.player__scrim--bottom { bottom: 0; height: 280px; background: linear-gradient(to top, rgb(0 0 0 / 0.84), transparent); }
+
+/* rows catch the pointer; the space between them clicks through to the picture */
+.player__top, .player__bottom { position: absolute; left: 0; right: 0; pointer-events: none; }
+.player__row { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+
+.player .icon-btn { color: rgb(255 255 255 / 0.88); }
+.player .icon-btn:hover:not(:disabled) { background: rgb(255 255 255 / 0.15); color: #fff; }
+.player .icon-btn[aria-pressed='true'] { color: var(--accent-text); }
+.player .icon-btn:focus-visible, .player__pill:focus-visible { outline-color: #fff; }
+
+/* ---- title ---------------------------------------------------------------------------- */
+.player__top { top: 0; padding: 18px var(--page-pad) 0; }
+.player__top .player__row { align-items: flex-start; }
+.player__title { flex: 1; min-width: 0; display: grid; gap: 7px; padding-top: 1px; text-shadow: 0 1px 14px rgb(0 0 0 / 0.65); }
+.player__title h1 { font-size: clamp(24px, 2.8vw, 36px); text-wrap: balance; }
+.player__title .meta-row { color: rgb(255 255 255 / 0.8); font-size: 14px; }
+.player__title .meta-row > * + *::before { background: rgb(255 255 255 / 0.35); }
+.player__tools { display: flex; align-items: center; gap: 8px; }
+.player__tools .badge { background: rgb(255 255 255 / 0.16); color: #fff; text-transform: uppercase; letter-spacing: 0.06em; font-size: 10.5px; }
+
+/* ---- the bar along the bottom -------------------------------------------------------- */
+.player__bottom { bottom: 0; padding: 0 var(--page-pad) 16px; display: grid; gap: 4px; }
+.player__timeline { gap: 14px; }
+.player__time {
+  flex: none; min-width: 4.6ch; font-size: 13px; font-weight: 600; color: rgb(255 255 255 / 0.88);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.7);
+}
+.player__time:last-child { text-align: right; }
+.player__transport { justify-content: space-between; }
+.player__group { display: flex; align-items: center; gap: 2px; min-width: 0; }
+
+.player .icon-btn.player__play {
+  width: 52px; height: 52px; margin: 0 6px; background: #fff; color: var(--bg); border-color: transparent;
+}
+.player .icon-btn.player__play:hover:not(:disabled) { background: var(--accent-text); color: var(--bg); }
+.player .icon-btn.player__play:disabled { opacity: 0.6; }
+.player .icon-btn.player__play .spinner { border-color: rgb(0 0 0 / 0.2); border-top-color: var(--bg); }
+
+.skip { position: relative; }
+.skip__n {
+  position: absolute; inset: 0; display: grid; place-items: center; padding-top: 1px;
+  font-size: 7.5px; font-weight: 800; letter-spacing: -0.02em; pointer-events: none;
+}
+
+.player__pill {
+  min-width: 46px; height: 32px; margin-right: 4px; padding: 0 12px; border-radius: var(--r-pill);
+  border: 1px solid rgb(255 255 255 / 0.3); background: transparent; color: #fff;
+  font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums;
+  transition: background var(--t-fast) var(--ease);
+}
+.player__pill:hover { background: rgb(255 255 255 / 0.15); }
+
+/* tooltips open upward from the bottom bar */
+.player__bottom [data-tip]:hover::after, .player__bottom [data-tip]:focus-visible::after { top: auto; bottom: calc(100% + 10px); }
+.player [aria-expanded='true'][data-tip]::after { display: none; }
+
+/* ---- seek bar -------------------------------------------------------------------------- */
+.seek {
+  --p: 0%; position: relative; flex: 1; min-width: 0; height: 30px; display: flex; align-items: center;
+  cursor: pointer; touch-action: none; border-radius: 4px;
+}
+.seek--off { cursor: default; opacity: 0.55; }
+.seek__track {
+  position: relative; width: 100%; height: 4px; border-radius: 4px; background: rgb(255 255 255 / 0.28);
+  transition: height var(--t-fast) var(--ease);
+}
+.seek:hover .seek__track, .seek.is-dragging .seek__track, .seek:focus-visible .seek__track { height: 7px; }
+.seek--off:hover .seek__track { height: 4px; }
+.seek__fill { position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: inherit; background: var(--accent-text); }
+.seek__thumb {
+  position: absolute; left: var(--p); top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 4px rgb(0 0 0 / 0.28); transform: scale(0); transition: transform var(--t-fast) var(--ease);
+}
+.seek:hover .seek__thumb, .seek.is-dragging .seek__thumb, .seek:focus-visible .seek__thumb { transform: scale(1); }
+.seek--off .seek__thumb { display: none; }
+.seek:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.seek__tip {
+  position: absolute; bottom: 27px; translate: -50% 0; padding: 3px 8px; border-radius: 7px; pointer-events: none;
+  background: rgb(0 0 0 / 0.85); color: #fff; font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+/* ---- volume ---------------------------------------------------------------------------- */
+.vol { display: flex; align-items: center; }
+.vol__slider {
+  -webkit-appearance: none; appearance: none; width: 0; height: 30px; margin: 0; opacity: 0; background: transparent; cursor: pointer;
+  transition: width var(--t-med) var(--ease), opacity var(--t-med) var(--ease), margin var(--t-med) var(--ease);
+}
+.vol:hover .vol__slider, .vol:focus-within .vol__slider { width: 96px; opacity: 1; margin: 0 8px 0 4px; }
+.vol__slider::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 4px;
+  background: linear-gradient(to right, var(--accent-text) var(--v), rgb(255 255 255 / 0.28) var(--v));
+}
+.vol__slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 13px; height: 13px; margin-top: -4.5px; border: 0; border-radius: 50%; background: #fff;
+}
+.vol__slider:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* ---- menus over the film ---------------------------------------------------------------- */
+.player .menu {
+  min-width: 230px; max-height: min(60vh, 420px); overflow: auto; color: var(--text);
+  background: rgb(var(--raised-rgb) / 0.96); backdrop-filter: blur(14px);
+}
+.player .menu__item { gap: 8px; }
+.player .menu__item[role='menuitemradio']::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; }
+.player .menu__item[aria-checked='true']::before { background: currentColor; }
+.menu__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu__hint { margin-left: auto; padding-left: 10px; color: var(--text-3); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.menu__note { max-width: 250px; padding: 8px 10px; color: var(--text-2); font-size: 12.5px; line-height: 1.45; }
+.menu__row { display: flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; }
+.menu__row .menu__label { color: var(--text-2); font-size: 12.5px; }
+.menu__value { min-width: 6ch; text-align: center; font-weight: 650; font-size: 13px; }
+.menu__row .icon-btn { color: var(--text); width: 30px; height: 30px; }
+.menu__row .icon-btn:hover:not(:disabled) { background: var(--surface-3); }
+
+/* ---- messages over the picture ---------------------------------------------------------- */
+.osd-live { position: absolute; top: 17%; left: 50%; translate: -50% 0; pointer-events: none; }
+.osd {
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: var(--r-pill);
+  background: rgb(var(--bg-rgb) / 0.74); backdrop-filter: blur(8px); border: 1px solid rgb(255 255 255 / 0.14);
+  font-weight: 650; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap;
+  animation: osd-in 0.16s var(--ease);
+}
+@keyframes osd-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+.player__busy { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.player__busy .spinner { border-color: rgb(255 255 255 / 0.2); border-top-color: #fff; }
+
+.resume-chip {
+  position: absolute; left: var(--page-pad); bottom: 132px; display: inline-flex; align-items: center; gap: 14px;
+  padding: 8px 8px 8px 16px; border-radius: var(--r-pill); background: rgb(var(--bg-rgb) / 0.8); backdrop-filter: blur(8px);
+  border: 1px solid rgb(255 255 255 / 0.14); font-size: 13.5px; font-weight: 600; animation: osd-in 0.2s var(--ease);
+}
+.resume-chip button {
+  height: 28px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: rgb(255 255 255 / 0.16); color: #fff; font-weight: 700; font-size: 12.5px;
+}
+.resume-chip button:hover { background: rgb(255 255 255 / 0.26); }
+
+/* In the top bar, under the title: the title may take any number of lines and the note is below the last of them. */
+.player__notice { width: min(580px, 100%); margin: 12px auto 0; color: var(--text); }
+
+/* ---- up next, and the cards for problems and for the end ---------------------------------- */
+.upnext {
+  position: absolute; right: var(--page-pad); bottom: 132px; width: min(350px, calc(100% - 2 * var(--page-pad)));
+  display: grid; gap: 10px; padding: 16px 18px; border-radius: var(--r-panel); color: var(--text);
+  background: rgb(var(--raised-rgb) / 0.93); backdrop-filter: blur(14px); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop);
+  animation: dialog-in var(--t-med) var(--ease);
+}
+.upnext__kicker { font-size: 11px; font-weight: 750; letter-spacing: 0.16em; text-transform: uppercase; color: var(--new); }
+.upnext__title { display: flex; align-items: baseline; gap: 10px; min-width: 0; font-size: 16px; font-weight: 650; }
+.upnext__title .num { flex: none; color: var(--text-2); }
+.upnext p { font-size: 13px; }
+.upnext__actions { display: flex; gap: 8px; margin-top: 2px; }
+
+.player__panel { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; background: rgb(0 0 0 / 0.55); }
+.player__card {
+  width: min(520px, 100%); display: grid; justify-items: center; gap: 12px; padding: 30px 28px; text-align: center;
+  border-radius: var(--r-panel); background: var(--bg-raised); color: var(--text); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop);
+}
+.player__card h2 { font-size: 22px; }
+.player__card p { max-width: 44ch; }
+.player__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+.player__code {
+  display: block; width: 100%; padding: 10px 12px; border-radius: 10px; text-align: left; white-space: pre-wrap; word-break: break-word;
+  background: var(--surface); border: 1px solid var(--line); font-size: 12.5px; user-select: text; -webkit-user-select: text;
+}
+
+@media (max-width: 760px) {
+  .player .skip, .vol__slider, .player__time:last-child { display: none; }
+  .player__bottom { padding-bottom: 10px; }
+  .upnext, .resume-chip { bottom: 118px; }
+}
+
+/* The picture of the Windows player: libmpv's frames painted on a canvas that fills the screen, under the
+   stage, the scrims and the controls (see VideoCanvas). */
+.player__picture {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  overflow: hidden;
+  pointer-events: none;
+}
+.player__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- a picture is being taken (see useScreenshot) ---------------------------------------------------
+   `html.is-capturing` is set in the same breath as the key press. At once, with no fade, nothing but the
+   film is left on the screen: no controls, no shading, no notes, no panels, no notifications, no pointer.
+   (The picture itself is libmpv's own frame, written by the engine: none of this is in it either way. This
+   is for the person looking at the paused frame, and for the Save dialog that opens over it.) */
+html.is-capturing,
+html.is-capturing * { cursor: none !important; }
+html.is-capturing .player__top,
+html.is-capturing .player__bottom,
+html.is-capturing .player__scrim,
+html.is-capturing .osd-live,
+html.is-capturing .player__busy,
+html.is-capturing .resume-chip,
+html.is-capturing .upnext,
+html.is-capturing .player__panel,
+html.is-capturing .toasts,
+html.is-capturing .menu {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  transition: none !important;
+  animation: none !important;
+}

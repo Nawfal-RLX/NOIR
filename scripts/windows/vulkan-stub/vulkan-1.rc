@@ -1,0 +1,24 @@
+#include <winver.h>
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_DLL
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "NOIR stand-in for vulkan-1.dll (reports that Vulkan is not available)\0"
+      VALUE "InternalName", "vulkan-1\0"
+      VALUE "OriginalFilename", "vulkan-1.dll\0"
+      VALUE "ProductName", "NOIR\0"
+      VALUE "Comments", "Not a Vulkan implementation. Used only when this computer has no vulkan-1.dll, so libmpv can load; NOIR draws video in software.\0"
+      VALUE "LegalCopyright", "MIT License\0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
